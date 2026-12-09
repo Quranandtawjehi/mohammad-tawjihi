@@ -137,7 +137,7 @@
         b.onclick = () => { if (!lq.length) return toast("⏳ قريبًا"); run(lq, `الوحدة ${u.n} — ${L.t}`, false); };
         g.appendChild(b);
       });
-      $(".uh", box).onclick = () => { openU[u.n] = !openU[u.n]; box.classList.toggle("open"); if (openU[u.n]) { bars(box); if (G) G.from($$(".lsn", box), { rotateX: -90, opacity: 0, transformPerspective: 800, transformOrigin: "50% 0%", stagger: .07, duration: .7, ease: "back.out(1.4)", delay: .05 }); } };
+      $(".uh", box).onclick = () => { openU[u.n] = !openU[u.n]; box.classList.toggle("open"); if (openU[u.n]) { bars(box); if (G) G.from($$(".lsn", box), { y: 16, opacity: 0, stagger: .06, duration: .5, ease: "power3.out", delay: .05, clearProps: "all" }); } };
       $("#units").appendChild(box);
     });
     const bars = (r) => $$(".pb i", r).forEach((i) => setTimeout(() => (i.style.width = i.dataset.w + "%"), 80));
@@ -172,7 +172,7 @@
         <div class="lb">كم سؤال؟</div><div class="chips">${[10, 20, 30, 50, 75, 100].map((k) => `<button class="chip ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
         <div class="avail">متوفر <b>${max}</b> سؤال</div><button class="btn xl" id="go">ابدأ الامتحان ✨</button></div>`;
       if (first) screen(html); else V.innerHTML = html;
-      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { rotateX: -30, z: -200, opacity: 0, transformPerspective: 1000, duration: 1 }).from(".setup .chip", { rotateY: 180, scale: .4, opacity: 0, transformPerspective: 600, stagger: .03, duration: .5, ease: "back.out(2)", clearProps: "transform,opacity" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
+      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { rotateX: -30, z: -200, opacity: 0, transformPerspective: 1000, duration: 1 }).from(".setup .chip", { y: 14, scale: .8, opacity: 0, stagger: .03, duration: .5, ease: "back.out(2)", clearProps: "all" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
       first = false;
       $("#bk").onclick = home;
       $$("[data-u]").forEach((b) => b.onclick = () => { u = +b.dataset.u; draw(); pulse(`[data-u="${u}"]`); });
@@ -210,9 +210,9 @@
         <div class="nav"><button class="btn gh" id="pv" ${i ? "" : "disabled"}>→ السابق</button><button class="btn" id="nx">${i === list.length - 1 ? "إنهاء 🏁" : "التالي ←"}</button></div></div>`);
       math(V);
       if (G) G.timeline({ defaults: { ease: "expo.out" } })
-        .from("#qc", { x: -120 * dir, z: -300, opacity: 0, rotateY: 75 * dir, transformPerspective: 1200, duration: 1 })
+        .from("#qc", { x: -60 * dir, opacity: 0, rotateY: 25 * dir, transformPerspective: 1200, duration: .8, clearProps: "transform,opacity" })
         .from(".qt", { y: 16, opacity: 0, duration: .5 }, "-=.45")
-        .from(".opt", { rotateX: -90, opacity: 0, transformPerspective: 800, transformOrigin: "50% 0%", stagger: .08, duration: .7, ease: "power3.out", clearProps: "transform,opacity" }, "-=.5")
+        .from(".opt", { y: 22, opacity: 0, stagger: .07, duration: .5, ease: "power3.out", clearProps: "all" }, "-=.5")
         .from("#tm, .nav", { y: 16, opacity: 0, stagger: .08, duration: .5 }, "-=.3")
         .from(".seg i.cur", { scaleX: 0, duration: .6, ease: "power3.out" }, 0);
       $("#bk").onclick = () => { if (confirm("بدك تطلع؟")) home(); };
@@ -237,7 +237,7 @@
         if (G) {
           G.from(sol, { y: 30, opacity: 0, height: 0, duration: .7, ease: "expo.out" });
           G.from(".res .em", { scale: 0, rotateY: 720, duration: 1.2, ease: "expo.out", delay: .1 });
-          G.fromTo(".opt.right", { rotateX: 0 }, { rotateX: 360, transformPerspective: 700, duration: 1.1, ease: "power3.inOut", clearProps: "transform" });
+          G.fromTo(".opt.right", { scale: 1 }, { scale: 1.04, duration: .25, yoyo: true, repeat: 1, ease: "power2.inOut", clearProps: "all" });
           if (s.pick !== null && !good) { const w = $(".opt.wrong"); w.classList.add("shake"); }
           setTimeout(() => { const r = sol.getBoundingClientRect(); if (r.bottom > innerHeight) L ? L.scrollTo(sol, { offset: -90, duration: 1.1 }) : sol.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 250);
         }

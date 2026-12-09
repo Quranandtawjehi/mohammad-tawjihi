@@ -188,7 +188,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 .opt:hover{border-color:var(--line2);translate:0 -2px}
 .opt .l{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:Tajawal;font-weight:900;background:var(--line);transition:all .3s}
 .opt.pick{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 16%,var(--glass2));box-shadow:0 0 0 4px #8b5cf622,0 10px 30px -12px #8b5cf6}
-.opt.pick .l{background:var(--a1);color:#fff;rotate:-8deg;scale:1.08}
+.opt.pick .l{background:var(--a1);color:#fff;scale:1.08}
 .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--glass2));animation:glow 1.6s ease-in-out infinite}
 .opt.right .l{background:var(--ok);color:#04261b}
 .opt.right .l::after{content:"✓"}.opt.right .l span{display:none}
@@ -254,7 +254,7 @@ html[data-theme=light] .hero h1 .gt,html[data-theme=light] .bt em{background-ima
 html.has3d #bgfx,html.has3d .aurora{display:none}
 main{perspective:1600px}
 .hero,.uh,.q{transform-style:preserve-3d;will-change:transform}
-.opts{perspective:900px}
+
 .unit{transform-origin:50% 0}
 
 /* مسرح الصور أعلى الرئيسية */
@@ -269,3 +269,5 @@ html[data-theme=dark] .opt.pick{background:#3b1f86}
 html[data-theme=dark] .opt.right{background:#0f4a45}
 html[data-theme=dark] .opt.wrong{background:#5a1630}
 html[data-theme=dark] .sol,html[data-theme=dark] .timer{background:rgba(40,18,80,.92)}
+
+.opt,.chip{transform:none;backface-visibility:visible}
