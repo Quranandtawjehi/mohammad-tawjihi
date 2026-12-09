@@ -42,6 +42,7 @@
     addEventListener("resize", rs); rs();
     addEventListener("pointermove", (e) => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); });
     const loop = (now = 0) => {
+      if (document.documentElement.classList.contains("has3d")) return x.clearRect(0, 0, W, H);
       if (!RM) requestAnimationFrame(loop);
       if (document.hidden || now - last < 32) return; last = now;
       tx += (mx - tx) * .06; ty += (my - ty) * .06;
@@ -67,7 +68,11 @@
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest(".btn,.chip,.opt,.act"); if (!b || RM) return;
     const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), sp = document.createElement("span"); sp.className = "ripple";
     sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`; b.appendChild(sp); setTimeout(() => sp.remove(), 650); });
-  const tilt = (root) => { if (!G || matchMedia("(hover:none)").matches) return; $$(".act", root).forEach((el) => {
+  const tilt3 = (els, max) => { if (!G || matchMedia("(hover:none)").matches) return; els.forEach((el) => {
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      G.to(el, { rotateY: px * max, rotateX: -py * max, transformPerspective: 1000, duration: .5, ease: "power2.out" }); });
+    el.addEventListener("pointerleave", () => G.to(el, { rotateX: 0, rotateY: 0, duration: .9, ease: "elastic.out(1,.5)" })); }); };
+  const tilt = (root) => { tilt3($$(".hero,.uh", root), 8); tilt3($$(".q", root), 4); if (!G || matchMedia("(hover:none)").matches) return; $$(".act", root).forEach((el) => {
     el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       el.style.setProperty("--mx", px * 100 + "%"); el.style.setProperty("--my", py * 100 + "%");
       G.to(el, { rotateY: (px - .5) * 14, rotateX: (.5 - py) * 14, transformPerspective: 700, duration: .4, ease: "power2.out" }); G.to($(".ic", el), { x: (px - .5) * 18, y: (py - .5) * 18, duration: .4 }); });
@@ -75,7 +80,7 @@
 
   /* ---------- انتقال بين الشاشات ---------- */
   const V = $("#view");
-  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; toTop(); };
+  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; toTop(); if (G) G.fromTo(V, { rotateX: 14, z: -260, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 20%" }, { rotateX: 0, z: 0, opacity: 1, duration: .9, ease: "expo.out", clearProps: "transform,opacity" }); };
 
   /* ---------- الثيم ---------- */
   $("#themeBtn").onclick = () => { const h = document.documentElement, n = h.dataset.theme === "light" ? "dark" : "light";
@@ -132,24 +137,24 @@
         b.onclick = () => { if (!lq.length) return toast("⏳ قريبًا"); run(lq, `الوحدة ${u.n} — ${L.t}`, false); };
         g.appendChild(b);
       });
-      $(".uh", box).onclick = () => { openU[u.n] = !openU[u.n]; box.classList.toggle("open"); if (openU[u.n]) { bars(box); if (G) G.from($$(".lsn", box), { x: 30, opacity: 0, stagger: .05, duration: .5, ease: "power3.out", delay: .1 }); } };
+      $(".uh", box).onclick = () => { openU[u.n] = !openU[u.n]; box.classList.toggle("open"); if (openU[u.n]) { bars(box); if (G) G.from($$(".lsn", box), { rotateX: -90, opacity: 0, transformPerspective: 800, transformOrigin: "50% 0%", stagger: .07, duration: .7, ease: "back.out(1.4)", delay: .05 }); } };
       $("#units").appendChild(box);
     });
     const bars = (r) => $$(".pb i", r).forEach((i) => setTimeout(() => (i.style.width = i.dataset.w + "%"), 80));
     $$(".unit.open").forEach(bars);
     if (G) {
       const tl = G.timeline({ defaults: { ease: "expo.out" } });
-      tl.from(".hero", { y: 40, opacity: 0, scale: .96, duration: 1 })
+      tl.from(".hero", { rotateY: -35, rotateX: 15, z: -300, opacity: 0, transformPerspective: 1200, duration: 1.3 })
         .from(".hero .hi", { y: 14, opacity: 0, duration: .6 }, "-=.7")
         .from(".hero .w", { y: 50, opacity: 0, rotate: 8, stagger: .08, duration: .9, ease: "back.out(1.8)" }, "-=.55")
         .from(".hero p", { y: 14, opacity: 0, duration: .6 }, "-=.6")
         .from(".st", { y: 20, opacity: 0, scale: .8, stagger: .07, duration: .6, ease: "back.out(2)" }, "-=.45")
-        .from(".hero .bigring", { scale: 0, rotate: -180, opacity: 0, duration: 1.1, ease: "elastic.out(1,.6)" }, "-=1")
-        .from(".act", { y: 60, opacity: 0, rotateX: -35, transformPerspective: 600, stagger: .1, duration: .9 }, "-=.8")
-        .from(".act .ic", { scale: 0, rotate: -90, stagger: .1, duration: .8, ease: "back.out(2.5)" }, "-=.7")
+        .from(".hero .bigring", { scale: 0, rotateY: 540, opacity: 0, transformPerspective: 600, duration: 1.4, ease: "expo.out" }, "-=1")
+        .from(".act", { y: 80, z: -200, opacity: 0, rotateX: -70, rotateY: 20, transformPerspective: 700, transformOrigin: "50% 100%", stagger: .12, duration: 1.1 }, "-=.8")
+        .from(".act .ic", { scale: 0, rotateY: 360, stagger: .1, duration: 1, ease: "back.out(2)" }, "-=.7")
         .from(".sec", { x: 40, opacity: 0, duration: .6 }, "-=.5");
-      G.to(".act .ic", { y: -6, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: .3, delay: 2 });
-      $$(".unit").forEach((el) => G.from(el, { y: 70, opacity: 0, scale: .94, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
+      G.to(".act .ic", { y: -6, rotateY: 25, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: .3, delay: 2 });
+      $$(".unit").forEach((el) => G.from(el, { y: 90, z: -220, rotateX: -55, opacity: 0, transformPerspective: 1000, transformOrigin: "50% 0%", duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
     }
     countUp(V); drawRings(V, .5); tilt(V);
     $("#exam").onclick = setup;
@@ -167,7 +172,7 @@
         <div class="lb">كم سؤال؟</div><div class="chips">${[10, 20, 30, 50, 75, 100].map((k) => `<button class="chip ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
         <div class="avail">متوفر <b>${max}</b> سؤال</div><button class="btn xl" id="go">ابدأ الامتحان ✨</button></div>`;
       if (first) screen(html); else V.innerHTML = html;
-      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { y: 40, opacity: 0, duration: .8 }).from(".setup .chip", { scale: 0, opacity: 0, stagger: .03, duration: .5, ease: "back.out(2)", clearProps: "transform,opacity" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
+      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { rotateX: -30, z: -200, opacity: 0, transformPerspective: 1000, duration: 1 }).from(".setup .chip", { rotateY: 180, scale: .4, opacity: 0, transformPerspective: 600, stagger: .03, duration: .5, ease: "back.out(2)", clearProps: "transform,opacity" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
       first = false;
       $("#bk").onclick = home;
       $$("[data-u]").forEach((b) => b.onclick = () => { u = +b.dataset.u; draw(); pulse(`[data-u="${u}"]`); });
@@ -205,9 +210,9 @@
         <div class="nav"><button class="btn gh" id="pv" ${i ? "" : "disabled"}>→ السابق</button><button class="btn" id="nx">${i === list.length - 1 ? "إنهاء 🏁" : "التالي ←"}</button></div></div>`);
       math(V);
       if (G) G.timeline({ defaults: { ease: "expo.out" } })
-        .from("#qc", { x: -60 * dir, opacity: 0, rotateY: 8 * dir, transformPerspective: 900, duration: .7 })
+        .from("#qc", { x: -120 * dir, z: -300, opacity: 0, rotateY: 75 * dir, transformPerspective: 1200, duration: 1 })
         .from(".qt", { y: 16, opacity: 0, duration: .5 }, "-=.45")
-        .from(".opt", { y: 26, opacity: 0, scale: .94, stagger: .07, duration: .55, ease: "back.out(1.6)" }, "-=.35")
+        .from(".opt", { rotateX: -100, opacity: 0, transformOrigin: "50% 0%", stagger: .08, duration: .8, ease: "back.out(1.5)" }, "-=.5")
         .from("#tm, .nav", { y: 16, opacity: 0, stagger: .08, duration: .5 }, "-=.3")
         .from(".seg i.cur", { scaleX: 0, duration: .6, ease: "power3.out" }, 0);
       $("#bk").onclick = () => { if (confirm("بدك تطلع؟")) home(); };
@@ -228,11 +233,11 @@
         sol.innerHTML = `<div class="res"><span class="em">${s.pick === null ? "⏱️" : good ? "🎉" : "💡"}</span>${s.pick === null ? "ما اخترت إجابة" : good ? "صح، برافو عليك!" : "غلط — بس هيك بنتعلّم"}</div><div>الإجابة: <b>${q.o[q.a]}</b></div>${q.s ? `<span class="sl">الحل:</span><br>${q.s}` : ""}`;
         math(sol);
         if (!fresh) return;
-        if (good) confetti(90);
+        if (good) confetti(90); if (window.bg3dPulse) bg3dPulse(s.pick === null ? "" : good ? "good" : "bad");
         if (G) {
           G.from(sol, { y: 30, opacity: 0, height: 0, duration: .7, ease: "expo.out" });
-          G.from(".res .em", { scale: 0, rotate: -120, duration: .9, ease: "elastic.out(1,.4)", delay: .1 });
-          G.fromTo(".opt.right", { scale: 1 }, { scale: 1.04, duration: .25, yoyo: true, repeat: 1, ease: "power2.inOut" });
+          G.from(".res .em", { scale: 0, rotateY: 720, duration: 1.2, ease: "expo.out", delay: .1 });
+          G.fromTo(".opt.right", { rotateX: 0 }, { rotateX: 360, transformPerspective: 700, duration: 1.1, ease: "power3.inOut", clearProps: "transform" });
           if (s.pick !== null && !good) { const w = $(".opt.wrong"); w.classList.add("shake"); }
           setTimeout(() => { const r = sol.getBoundingClientRect(); if (r.bottom > innerHeight) L ? L.scrollTo(sol, { offset: -90, duration: 1.1 }) : sol.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 250);
         }
@@ -256,9 +261,9 @@
         <span class="emo">${emo}</span><h2>${msg}</h2>
         <div class="kp"><span class="st">✅ صح <b data-count="${ok}">0</b></span><span class="st">❌ غلط <b data-count="${list.length - ok}">0</b></span></div>
         <div class="row"><button class="btn" id="again">🔁 الغلط مرة ثانية</button><button class="btn gh" id="hm">🏠 الرئيسية</button></div></div>`);
-      if (G) G.timeline({ defaults: { ease: "expo.out" } }).from(".score", { scale: .8, opacity: 0, duration: .8 }).from(".score .bigring", { scale: 0, rotate: -200, duration: 1.2, ease: "elastic.out(1,.6)" }, "-=.5")
-        .from(".emo", { y: -80, scale: 0, duration: 1, ease: "bounce.out" }, "-=.8").from(".score h2, .kp .st, .row .btn", { y: 24, opacity: 0, stagger: .08, duration: .6 }, "-=.6");
-      countUp(V); drawRings(V, .4); if (p >= 80) setTimeout(() => confetti(220), 600);
+      if (G) G.timeline({ defaults: { ease: "expo.out" } }).from(".score", { rotateY: -90, z: -300, opacity: 0, transformPerspective: 1200, duration: 1.1 }).from(".score .bigring", { scale: 0, rotateY: 720, rotateX: 30, transformPerspective: 700, duration: 1.6, ease: "expo.out" }, "-=.6")
+        .from(".emo", { y: -80, rotateY: 360, scale: 0, duration: 1.2, ease: "bounce.out" }, "-=.9").from(".score h2, .kp .st, .row .btn", { y: 24, opacity: 0, stagger: .08, duration: .6 }, "-=.6");
+      countUp(V); drawRings(V, .4); if (p >= 80) setTimeout(() => confetti(220), 600); if (window.bg3dPulse) bg3dPulse(p >= 60 ? "good" : "");
       $("#hm").onclick = home;
       $("#again").onclick = () => { const w = list.filter((q, k) => st[k].pick !== q.a); if (!w.length) return toast("🌟 كله صح!"); run(w, "🔁 الغلط", true); };
     };
