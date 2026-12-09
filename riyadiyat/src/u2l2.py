@@ -104,7 +104,7 @@ def inv(f, arg, label, ans, src):
             ws.append(s)
     rng = {"sin": "\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]", "cos": "[0, \\pi]", "tan": "\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)"}[f]
     Q(f"قيمة $\\{f}^{{-1}}\\left({label}\\right)$ في الفترة ${rng}$:", m(sp.latex(a)), ws,
-      f"نبحث عن الزاوية في الفترة ${rng}$ التي ${'جيبها' if f == 'sin' else 'جيب تمامها' if f == 'cos' else 'ظلها'}$ يساوي ${label}$: هي ${sp.latex(a)}$.", src)
+      f"نبحث عن الزاوية في الفترة ${rng}$ التي {'جيبها' if f == 'sin' else 'جيب تمامها' if f == 'cos' else 'ظلها'} يساوي ${label}$: هي ${sp.latex(a)}$.", src)
 
 
 pi = sp.pi
