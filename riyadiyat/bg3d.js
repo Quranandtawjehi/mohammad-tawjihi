@@ -96,21 +96,27 @@ const mkPortrait = (src) => {
 const portraits = [mkPortrait("p_mohammad.jpg?v=1"), mkPortrait("p_nawras.jpg?v=1")];
 let pSize = { w: 6, h: 8, x: 0, y: 0 }, upp = 0.03;
 window.bg3dStage = (on) => { window.__stage = on; portraits.forEach((m) => window.gsap ? window.gsap.to(m.userData.u.uOp, { value: on ? 1 : 0.22, duration: 1 }) : (m.userData.u.uOp.value = on ? 1 : 0.22)); };
+const BASE = [0.2, -0.2]; // كل صورة مايلة شوي باتجاه الثانية
 function playPortraits() {
-  const G = window.gsap; if (!G) { portraits[0].visible = true; portraits[0].userData.u.uP.value = 1; return; }
-  const tl = G.timeline({ repeat: -1, delay: 1.2 });
-  portraits.forEach((m) => {
-    const u = m.userData.u;
-    tl.set(m, { visible: true })
-      .fromTo(u.uP, { value: 0 }, { value: 1, duration: 3.2, ease: "power2.inOut" })
-      .fromTo(m.rotation, { y: -0.6, x: 0.15 }, { y: 0, x: 0, duration: 3.2, ease: "expo.out" }, "<")
-      .fromTo(m.position, { z: PZ - 8 }, { z: PZ, duration: 3.2, ease: "expo.out" }, "<")
-      .to(m.rotation, { y: 0.12, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: 1 })
-      .to(u.uP, { value: 0, duration: 2.4, ease: "power2.in" })
-      .to(m.rotation, { y: 0.6, x: -0.1, duration: 2.4, ease: "power2.in" }, "<")
-      .to(m.position, { z: PZ + 3, duration: 2.4, ease: "power2.in" }, "<")
-      .set(m, { visible: false });
+  const G = window.gsap;
+  portraits.forEach((m, i) => { m.rotation.y = BASE[i]; });
+  if (!G) { portraits.forEach((m) => { m.visible = true; m.userData.u.uP.value = 1; }); return; }
+  const tl = G.timeline({ repeat: -1, delay: 1.0 });
+  tl.set(portraits, { visible: true });
+  portraits.forEach((m, i) => {
+    const u = m.userData.u, side = i ? 1 : -1;
+    tl.fromTo(u.uP, { value: 0 }, { value: 1, duration: 3, ease: "power2.inOut" }, i ? 1.4 : 0)
+      .fromTo(m.rotation, { y: BASE[i] - side * 0.9, x: 0.2 }, { y: BASE[i], x: 0, duration: 3.2, ease: "expo.out" }, "<")
+      .fromTo(m.position, { z: PZ - 9 }, { z: PZ, duration: 3.2, ease: "expo.out" }, "<");
   });
+  portraits.forEach((m, i) => tl.to(m.rotation, { y: BASE[i] + (i ? -0.1 : 0.1), duration: 3, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.6));
+  portraits.forEach((m, i) => {
+    const u = m.userData.u, side = i ? 1 : -1;
+    tl.to(u.uP, { value: 0, duration: 2.4, ease: "power2.in" }, 17 + i * 0.6)
+      .to(m.rotation, { y: BASE[i] + side * 0.8, x: -0.1, duration: 2.4, ease: "power2.in" }, "<")
+      .to(m.position, { z: PZ + 3, duration: 2.4, ease: "power2.in" }, "<");
+  });
+  tl.set(portraits, { visible: false }, 20.2).to({}, { duration: 0.6 });
 }
 playPortraits();
 
@@ -177,10 +183,11 @@ function fit() {
   uni.uAspect.value.set(pa > texAspect ? 1 : pa / texAspect, pa > texAspect ? texAspect / pa : 1); // cover
   // مقاس ومكان الصور
   const pd = cam.position.z - PZ, ph = 2 * Math.tan((cam.fov * Math.PI) / 360) * pd, pw = ph * cam.aspect;
-  const H = Math.min(ph * 0.6, (pw * 0.92) / 0.75);
   upp = ph / innerHeight;
-  pSize = { w: H * 0.75, h: H, x: 0, y: ph * 0.5 - (66 + innerHeight * 0.36) * upp }; // وسط منطقة المسرح أعلى الصفحة
-  portraits.forEach((m) => { m.scale.set(pSize.w, pSize.h, pSize.w); m.position.x = pSize.x; m.position.y = pSize.y; });
+  const gap = pw * 0.025, Wp = Math.min(ph * 0.58 * 0.75, (pw * 0.97 - gap) / 2), H = Wp / 0.75;
+  const stagePx = Math.round(H / upp + 90); document.documentElement.style.setProperty("--stageH", stagePx + "px");
+  pSize = { w: Wp, h: H, x: (Wp + gap) / 2, y: ph * 0.5 - (66 + (stagePx - 40) / 2) * upp }; // جنب بعض بوسط المسرح
+  portraits.forEach((m, i) => { m.scale.set(pSize.w, pSize.h, pSize.w); m.position.x = (i ? 1 : -1) * pSize.x; m.position.y = pSize.y; });
 }
 addEventListener("resize", fit); fit();
 
@@ -205,7 +212,7 @@ function loop() {
   cam.lookAt(0, -s * 2, DEPTH * 0.3);
   cam.rotation.z += Math.sin(t * 0.07) * 0.015;
   uni.uT.value = t; uni.uMouse.value.set(tx, -ty);
-  portraits.forEach((m) => { m.userData.u.uT.value = t; m.position.y = pSize.y + Math.sin(t * 0.6) * 0.2 + (window.__stage === false ? 0 : ps * upp * 0.85); });
+  portraits.forEach((m) => { m.userData.u.uT.value = t; m.position.y = pSize.y + Math.sin(t * 0.6 + m.position.x) * 0.2 + (window.__stage === false ? 0 : ps * upp * 0.85); });
   bg.rotation.y = tx * 0.05; bg.rotation.x = ty * 0.04;
   pulse *= 0.94;
   objs.forEach((o, i) => { const u = o.userData;

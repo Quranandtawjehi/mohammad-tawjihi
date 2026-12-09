@@ -258,7 +258,7 @@ main{perspective:1600px}
 .unit{transform-origin:50% 0}
 
 /* مسرح الصور أعلى الرئيسية */
-.stage{height:calc(74vh - 66px);display:flex;align-items:flex-end;justify-content:center;pointer-events:none;margin:-18px 0 6px}
+.stage{height:var(--stageH,calc(74vh - 66px));display:flex;align-items:flex-end;justify-content:center;pointer-events:none;margin:-18px 0 6px}
 html:not(.has3d) .stage{display:none}
 .stage .hint{font-size:2em;opacity:.8;animation:hint 1.6s ease-in-out infinite;text-shadow:0 0 14px #ec4899}
 @keyframes hint{50%{transform:translateY(10px);opacity:.4}}
