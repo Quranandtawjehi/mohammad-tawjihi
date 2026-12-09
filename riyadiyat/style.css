@@ -1,49 +1,52 @@
 /* ===== الرياضيات لمحمد زيادة — تصميم v2 ===== */
 :root{
-  --bg:#07060f;--bg2:#0e0c1d;
-  --glass:rgba(22,19,44,.58);--glass2:rgba(36,31,70,.55);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
-  --tx:#f4f2ff;--mu:#a49fc9;
+  --bg:#1b0a3d;--bg2:#2a0d4f;
+  --mesh:linear-gradient(155deg,#1d0b45 0%,#3d0f63 38%,#6a1158 68%,#7a2a1c 100%);
+  --b1:#8b5cf6;--b2:#f43f5e;--b3:#f59e0b;--b4:#06b6d4;
+  --glass:rgba(24,9,52,.62);--glass2:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);
+  --tx:#fff8ff;--mu:#d4c6f2;
   --a1:#8b5cf6;--a2:#ec4899;--a3:#22d3ee;--a4:#f59e0b;
   --ok:#10e0a0;--no:#ff4d6d;
   --grad:linear-gradient(120deg,#8b5cf6,#ec4899 55%,#f59e0b);
   --grad2:linear-gradient(120deg,#22d3ee,#8b5cf6);
-  --sh:0 20px 60px -20px rgba(0,0,0,.7);
+  --sh:0 18px 40px -18px rgba(20,0,40,.6);
   --r:22px;
 }
 html[data-theme=light]{
-  --bg:#f5f3ff;--bg2:#ece8ff;
-  --glass:rgba(255,255,255,.7);--glass2:rgba(255,255,255,.85);--line:rgba(60,40,140,.1);--line2:rgba(60,40,140,.2);
+  --bg:#fdf2ff;--bg2:#f5e8ff;
+  --mesh:linear-gradient(155deg,#fdf4ff 0%,#f3e8ff 40%,#ffe4ef 70%,#fff1e0 100%);
+  --b1:#c4b5fd;--b2:#f9a8d4;--b3:#fdba74;--b4:#99f6e4;
+  --glass:rgba(255,255,255,.78);--glass2:rgba(255,255,255,.9);--line:rgba(60,40,140,.1);--line2:rgba(60,40,140,.2);
   --tx:#1c1640;--mu:#6b6596;--sh:0 20px 50px -24px rgba(70,40,160,.35);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 body{margin:0;font-family:"Readex Pro",Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;transition:background .5s,color .5s}
 button{font:inherit;color:inherit}
 ::selection{background:#ec489955}
 
 /* ===== الخلفية ===== */
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(80px);opacity:.55}
-html[data-theme=light] .aurora{opacity:.35}
-.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen}
-html[data-theme=light] .aurora i{mix-blend-mode:multiply}
-.aurora i:nth-child(1){width:55vmax;height:55vmax;background:#6d28d9;top:-10%;right:-5%;animation:drift1 22s ease-in-out infinite alternate}
-.aurora i:nth-child(2){width:45vmax;height:45vmax;background:#db2777;bottom:-15%;left:-10%;animation:drift2 26s ease-in-out infinite alternate}
-.aurora i:nth-child(3){width:35vmax;height:35vmax;background:#0891b2;top:35%;left:30%;animation:drift3 30s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(-18vw,14vh) scale(1.2)}}
-@keyframes drift2{to{transform:translate(20vw,-16vh) scale(.85)}}
-@keyframes drift3{to{transform:translate(-14vw,-20vh) scale(1.3)}}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--mesh);transition:background .6s}
+.aurora i,.aurora::before{content:"";position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform;backface-visibility:hidden}
+.aurora i:nth-child(1){background:radial-gradient(circle,var(--b1) 0,transparent 62%);top:-38vmax;right:-30vmax;opacity:.85;animation:drift1 24s ease-in-out infinite alternate}
+.aurora i:nth-child(2){background:radial-gradient(circle,var(--b2) 0,transparent 62%);bottom:-42vmax;left:-32vmax;opacity:.75;animation:drift2 28s ease-in-out infinite alternate}
+.aurora i:nth-child(3){background:radial-gradient(circle,var(--b3) 0,transparent 60%);top:40%;left:35%;width:60vmax;height:60vmax;opacity:.45;animation:drift3 32s ease-in-out infinite alternate}
+.aurora::before{background:radial-gradient(circle,var(--b4) 0,transparent 60%);top:5%;left:-30vmax;width:60vmax;height:60vmax;opacity:.4;animation:drift2 36s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate3d(-16vw,14vh,0) scale(1.15)}}
+@keyframes drift2{to{transform:translate3d(18vw,-14vh,0) scale(.9)}}
+@keyframes drift3{to{transform:translate3d(-14vw,-18vh,0) scale(1.2)}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
 
 /* ===== الهيدر ===== */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;cursor:pointer;text-align:right;padding:0}
 .av{position:relative;width:46px;height:46px;border-radius:50%;padding:2.5px;background:conic-gradient(from 0deg,#8b5cf6,#ec4899,#f59e0b,#22d3ee,#8b5cf6);animation:spin 6s linear infinite;flex:none}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--bg);animation:spin 6s linear infinite reverse}
 .av::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:inherit;filter:blur(12px);opacity:.5;z-index:-1}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bt b{display:block;font-family:Tajawal;font-weight:900;font-size:1.08em;line-height:1.2}
-.bt em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bt em{font-style:normal;background:linear-gradient(120deg,#c4b5fd,#f9a8d4 50%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bt small{color:var(--mu);font-size:.78em}
 .ib{width:44px;height:44px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:1.15em;position:relative;overflow:hidden;transition:transform .2s}
 .ib:active{transform:scale(.9)}
@@ -60,7 +63,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 @keyframes bounce{50%{transform:translateY(-22px) scale(.8);opacity:.6}}
 
 /* ===== زجاج عام ===== */
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:var(--sh)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
 
 /* ===== الهيرو ===== */
 .hero{position:relative;overflow:hidden;padding:26px 22px;margin-bottom:16px;display:flex;align-items:center;gap:20px;border-radius:28px}
@@ -68,7 +71,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 .hero .ht{flex:1;position:relative;min-width:0}
 .hero .hi{font-size:.9em;color:var(--mu);margin-bottom:4px}
 .hero h1{margin:0 0 8px;font-family:Tajawal;font-weight:900;font-size:clamp(1.7em,6vw,2.5em);line-height:1.15}
-.hero h1 .gt{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.hero h1 .gt{background:linear-gradient(120deg,#c4b5fd,#f9a8d4 50%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes shine{to{background-position:-200% 0}}
 .hero p{margin:0;color:var(--mu);line-height:1.7;font-size:.95em}
 .hero .w{display:inline-block}
@@ -87,7 +90,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 /* ===== أزرار الأكشن ===== */
 .acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-bottom:8px}
 .act{position:relative;overflow:hidden;border:0;border-radius:24px;padding:18px 16px;min-height:130px;text-align:right;cursor:pointer;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;box-shadow:var(--sh);isolation:isolate;transform-style:preserve-3d}
-.act::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--g);background-size:200% 200%;animation:gmove 8s ease infinite}
+.act::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--g)}
 .act::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 45%);opacity:0;transition:opacity .3s}
 .act:hover::after{opacity:1}
 @keyframes gmove{50%{background-position:100% 100%}}
@@ -106,7 +109,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 
 /* ===== الوحدات ===== */
 .unit{position:relative;overflow:hidden;border-radius:28px;margin-bottom:18px;padding:0}
-.uh{position:relative;overflow:hidden;padding:22px 20px 20px;color:#fff;background:var(--ug);background-size:180% 180%;animation:gmove 12s ease infinite;display:flex;align-items:center;gap:14px;cursor:pointer;border:0;width:100%;text-align:right}
+.uh{position:relative;overflow:hidden;padding:22px 20px 20px;color:#fff;background:var(--ug);display:flex;align-items:center;gap:14px;cursor:pointer;border:0;width:100%;text-align:right}
 .uh .num{position:absolute;left:54px;top:50%;transform:translateY(-50%);font-family:Tajawal;font-weight:900;font-size:7em;line-height:1;opacity:.14;pointer-events:none;letter-spacing:-4px}
 .uh .ut{flex:1;position:relative}
 .uh .ut small{opacity:.85;font-size:.8em;display:block;margin-bottom:2px;letter-spacing:.5px}
@@ -235,10 +238,13 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 
 @media(max-width:640px){
   .acts{grid-template-columns:1fr 1fr}.acts .a1{grid-column:1/-1;min-height:120px}
-  .act{min-height:112px}
+  .act{min-height:112px}.act .ic{font-size:2em;top:10px;left:10px}.act b{font-size:1.08em}
   .hero{flex-direction:column-reverse;align-items:stretch;text-align:right}
   .hero .bigring{width:100px;height:100px;position:absolute;left:16px;top:16px}
   .hero h1{padding-left:100px}
   .bt small{font-size:.7em}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+html[data-theme=light] .hero h1 .gt,html[data-theme=light] .bt em{background-image:var(--grad)}
+.act,.unit,.q,.opt,.lsn{transform:translateZ(0)}

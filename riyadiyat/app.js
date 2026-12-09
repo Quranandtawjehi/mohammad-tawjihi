@@ -11,6 +11,10 @@
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const G = !RM && window.gsap ? window.gsap : null;
   if (G && window.ScrollTrigger) G.registerPlugin(ScrollTrigger);
+  /* سكرول ناعم (Lenis) مربوط مع GSAP */
+  const L = !RM && window.Lenis ? new Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true }) : null;
+  if (L) { if (G) { if (window.ScrollTrigger) L.on("scroll", ScrollTrigger.update); G.ticker.add((t) => L.raf(t * 1000)); G.ticker.lagSmoothing(0); } else { const f = (t) => { L.raf(t); requestAnimationFrame(f); }; requestAnimationFrame(f); } }
+  const toTop = () => (L ? L.scrollTo(0, { immediate: true }) : scrollTo(0, 0));
   const TEACHER = "توليد"; // الأسئلة المولّدة
   let D = null, timer = null, openU = { 1: true };
 
@@ -32,18 +36,20 @@
   /* ---------- الخلفية: رموز رياضية طايرة ---------- */
   (() => {
     const cv = $("#bgfx"), x = cv.getContext("2d"); const sy = ["∫", "π", "√", "Σ", "∞", "θ", "Δ", "dx", "f(x)", "lim", "e", "sin", "∂", "≤", "x²", "log", "λ", "α"];
-    let W, H, P = [], mx = 0, my = 0, dpr = Math.min(2, devicePixelRatio || 1);
-    const rs = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; const n = Math.min(38, Math.round(innerWidth * innerHeight / 32000));
+    let W, H, P = [], mx = 0, my = 0, tx = 0, ty = 0, dpr = 1, last = 0;
+    const rs = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; const n = Math.min(26, Math.round(innerWidth * innerHeight / 42000));
       P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .3 + Math.random() * .9, s: sy[(Math.random() * sy.length) | 0], r: Math.random() * 6.28, vr: (Math.random() - .5) * .004, vy: -(.15 + Math.random() * .35) })); };
     addEventListener("resize", rs); rs();
     addEventListener("pointermove", (e) => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); });
-    const loop = () => {
-      x.clearRect(0, 0, W, H); const light = document.documentElement.dataset.theme === "light";
-      P.forEach((p) => { p.y += p.vy * p.z * dpr; p.r += p.vr; if (p.y < -60) { p.y = H + 60; p.x = Math.random() * W; }
-        x.save(); x.translate(p.x - mx * 40 * p.z * dpr, p.y - my * 40 * p.z * dpr); x.rotate(p.r);
-        x.font = `${(16 + p.z * 26) * dpr}px "Readex Pro",serif`; x.fillStyle = light ? `rgba(90,60,200,${.05 + p.z * .08})` : `rgba(200,190,255,${.04 + p.z * .09})`;
-        x.textAlign = "center"; x.fillText(p.s, 0, 0); x.restore(); });
+    const loop = (now = 0) => {
       if (!RM) requestAnimationFrame(loop);
+      if (document.hidden || now - last < 32) return; last = now;
+      tx += (mx - tx) * .06; ty += (my - ty) * .06;
+      x.clearRect(0, 0, W, H); const light = document.documentElement.dataset.theme === "light";
+      P.forEach((p) => { p.y += p.vy * p.z * 2; p.r += p.vr; if (p.y < -60) { p.y = H + 60; p.x = Math.random() * W; }
+        x.save(); x.translate(p.x - tx * 40 * p.z, p.y - ty * 40 * p.z); x.rotate(p.r);
+        x.font = `${(16 + p.z * 26) * dpr}px "Readex Pro",serif`; x.fillStyle = light ? `rgba(90,60,200,${.05 + p.z * .08})` : `rgba(255,240,255,${.06 + p.z * .1})`;
+        x.textAlign = "center"; x.fillText(p.s, 0, 0); x.restore(); });
     }; loop();
   })();
 
@@ -69,11 +75,11 @@
 
   /* ---------- انتقال بين الشاشات ---------- */
   const V = $("#view");
-  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; scrollTo({ top: 0, behavior: "instant" }); };
+  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; toTop(); };
 
   /* ---------- الثيم ---------- */
   $("#themeBtn").onclick = () => { const h = document.documentElement, n = h.dataset.theme === "light" ? "dark" : "light";
-    const go = () => { h.dataset.theme = n; localStorage.setItem("riyadiyat_theme", n); $('meta[name="theme-color"]').content = n === "light" ? "#f5f3ff" : "#07060f"; };
+    const go = () => { h.dataset.theme = n; localStorage.setItem("riyadiyat_theme", n); $('meta[name="theme-color"]').content = n === "light" ? "#fdf2ff" : "#1d0b45"; };
     if (document.startViewTransition && !RM) document.startViewTransition(go); else go();
     if (G) G.fromTo("#themeBtn", { rotate: 0 }, { rotate: 360, duration: .7, ease: "back.out(2)" }); };
 
@@ -228,7 +234,7 @@
           G.from(".res .em", { scale: 0, rotate: -120, duration: .9, ease: "elastic.out(1,.4)", delay: .1 });
           G.fromTo(".opt.right", { scale: 1 }, { scale: 1.04, duration: .25, yoyo: true, repeat: 1, ease: "power2.inOut" });
           if (s.pick !== null && !good) { const w = $(".opt.wrong"); w.classList.add("shake"); }
-          setTimeout(() => sol.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250);
+          setTimeout(() => { const r = sol.getBoundingClientRect(); if (r.bottom > innerHeight) L ? L.scrollTo(sol, { offset: -90, duration: 1.1 }) : sol.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 250);
         }
       };
       if (s.shown) { reveal(false); return; }
