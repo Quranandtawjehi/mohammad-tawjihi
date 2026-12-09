@@ -158,7 +158,7 @@ main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 14px
 .setup h2{margin:0 0 4px;font-family:Tajawal;font-weight:900;font-size:1.7em}
 .setup .lb{margin:20px 0 10px;font-weight:600;color:var(--mu);font-size:.9em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{position:relative;background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:10px 16px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.5,1)}
+.chip{position:relative;background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:10px 16px;cursor:pointer;transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
 .chip:hover{transform:translateY(-2px);border-color:var(--line2)}
 .chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 24px -8px #ec4899aa;transform:scale(1.05)}
 .avail{margin:18px 0;color:var(--mu);font-size:.9em}

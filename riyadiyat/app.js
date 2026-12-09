@@ -167,14 +167,14 @@
         <div class="lb">كم سؤال؟</div><div class="chips">${[10, 20, 30, 50, 75, 100].map((k) => `<button class="chip ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
         <div class="avail">متوفر <b>${max}</b> سؤال</div><button class="btn xl" id="go">ابدأ الامتحان ✨</button></div>`;
       if (first) screen(html); else V.innerHTML = html;
-      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { y: 40, opacity: 0, duration: .8 }).from(".setup .chip", { scale: 0, opacity: 0, stagger: .03, duration: .5, ease: "back.out(2)" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
+      if (G && first) G.timeline({ defaults: { ease: "expo.out" } }).from(".setup", { y: 40, opacity: 0, duration: .8 }).from(".setup .chip", { scale: 0, opacity: 0, stagger: .03, duration: .5, ease: "back.out(2)", clearProps: "transform,opacity" }, "-=.5").from("#go", { y: 20, opacity: 0, duration: .5 }, "-=.3");
       first = false;
       $("#bk").onclick = home;
       $$("[data-u]").forEach((b) => b.onclick = () => { u = +b.dataset.u; draw(); pulse(`[data-u="${u}"]`); });
       $$("[data-n]").forEach((b) => b.onclick = () => { n = +b.dataset.n; draw(); pulse(`[data-n="${n}"]`); });
       $("#go").onclick = () => { const pool = qsOf(u); if (!pool.length) return toast("⏳ ما في أسئلة لسا"); run(spread(pool, n), "🎯 امتحاني", true); };
     };
-    const pulse = (s) => G && G.fromTo(s, { scale: .85 }, { scale: 1.05, duration: .6, ease: "elastic.out(1.2,.4)" });
+    const pulse = (s) => G && G.fromTo(s, { scale: .85 }, { scale: 1, duration: .6, ease: "elastic.out(1.2,.4)", clearProps: "transform" });
     draw();
   }
   function spread(pool, n) {
