@@ -116,13 +116,13 @@
       const qs = qsOf(u.n), box = document.createElement("section");
       box.className = `unit glass u${((u.n - 1) % 4) + 1}` + (openU[u.n] ? " open" : "");
       box.innerHTML = `<button class="uh"><span class="num">${u.n}</span>${ring("mring", pct(qs), `<b>${pct(qs)}%</b>`)}
-        <span class="ut"><small>الوحدة ${u.n}</small><b>${esc(u.t)}</b><span>${u.lessons.length} دروس · ${qs.length} سؤال · حلّيت ${doneOf(qs)}</span></span><span class="chev">⌄</span></button>
+        <span class="ut"><small>الوحدة ${u.n}</small><b>${esc(u.t)}</b><span>${u.lessons.filter((L) => L.n !== 9).length} دروس + اختبار · ${qs.length} سؤال · حلّيت ${doneOf(qs)}</span></span><span class="chev">⌄</span></button>
         <div class="lessons"><div></div></div>`;
       const g = $(".lessons>div", box);
       u.lessons.forEach((L) => {
         const lq = qsOf(u.n, L.n), p = pct(lq);
         const b = document.createElement("button"); b.className = "lsn";
-        b.innerHTML = `<span class="k">${L.n}</span><span class="lt"><b>${esc(L.t)}</b><span class="pb"><i data-w="${p}"></i></span></span><span class="pc"><b>${p}%</b>${lq.length} سؤال</span><span class="go">‹</span>`;
+        b.innerHTML = `<span class="k">${L.n === 9 ? "🏁" : L.n}</span><span class="lt"><b>${esc(L.t)}</b><span class="pb"><i data-w="${p}"></i></span></span><span class="pc"><b>${p}%</b>${lq.length} سؤال</span><span class="go">‹</span>`;
         b.onclick = () => { if (!lq.length) return toast("⏳ قريبًا"); run(lq, `الوحدة ${u.n} — ${L.t}`, false); };
         g.appendChild(b);
       });
