@@ -17,7 +17,6 @@ const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
 cam.position.set(0, 0, 18);
 
 /* ---------- الصورة الخلفية (لوح متموّج) ---------- */
-const BG_SRC = "bg.jpg?v=1";
 const DEPTH = -26;
 const plane = new THREE.PlaneGeometry(1, 1, 96, 64);
 const uni = { uTex: { value: null }, uT: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uDim: { value: 0.0 }, uAspect: { value: new THREE.Vector2(1, 1) } };
@@ -58,10 +57,62 @@ function placeholder() { // لحد ما توصل الصورة: لوحة غروب
 }
 let texAspect = 1024 / 640;
 uni.uTex.value = placeholder();
-new THREE.TextureLoader().load(BG_SRC, (t) => {
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texAspect = t.image.width / t.image.height;
-  uni.uTex.value = t; uni.uDim.value = 0.35; fit();
-}, undefined, () => {});
+
+/* ---------- صور محمد ونوراس: عمودية، بتظهر وبتختفي بالتناوب 3D ---------- */
+const PZ = -9;
+const pGeo = new THREE.PlaneGeometry(1, 1, 60, 80);
+const NOISE = `
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+  float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+  float fbm(vec2 p){ return n2(p)*0.55 + n2(p*2.3)*0.3 + n2(p*5.1)*0.15; }`;
+const mkPortrait = (src) => {
+  const u = { uTex: { value: null }, uP: { value: 0 }, uT: { value: 0 }, uLight: { value: 0 }, uOp: { value: window.__stage === false ? 0.22 : 1 } };
+  new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; u.uTex.value = t; });
+  const m = new THREE.Mesh(pGeo, new THREE.ShaderMaterial({
+    uniforms: u, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uT; uniform float uP; varying vec2 vUv;
+      void main(){ vUv = uv; vec3 p = position;
+        vec2 c = (uv - vec2(0.5, 0.55)) * vec2(1.7, 1.0);
+        p.z += (1.0 - smoothstep(0.0, 0.75, length(c))) * 0.12;          // بروز الجسم والوجه = عمق
+        p.z += sin(uv.y*7.0 + uT*0.8) * 0.006 + (1.0-uP) * sin(uv.x*10.0 + uT*3.0) * 0.04;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: NOISE + `
+      uniform sampler2D uTex; uniform float uP; uniform float uLight; uniform float uOp; varying vec2 vUv;
+      void main(){
+        vec4 tc = texture2D(uTex, vUv);
+        float n = fbm(vUv * 5.0 + vec2(0.0, vUv.y * 2.0));
+        float e = uP * 1.25 - 0.12;
+        float a = smoothstep(e, e - 0.06, n);                              // بتظهر شوي شوي
+        float glow = smoothstep(e - 0.12, e - 0.03, n) * smoothstep(e + 0.02, e - 0.03, n);
+        float f = smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.9, vUv.x) * smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
+        vec3 col = tc.rgb * mix(0.82, 1.0, uLight);
+        col = mix(col, vec3(1.0, 0.55, 0.85), glow * 0.9) + glow * vec3(0.9, 0.5, 0.1) * 0.6;
+        gl_FragColor = vec4(col, (a + glow) * f * step(0.001, tc.a + 0.001) * uOp * (u_has()));
+      }`.replace("(u_has())", "1.0"),
+  }));
+  m.userData.u = u; m.renderOrder = 2; m.visible = false; scene.add(m); return m;
+};
+const portraits = [mkPortrait("p_mohammad.jpg?v=1"), mkPortrait("p_nawras.jpg?v=1")];
+let pSize = { w: 6, h: 8, x: 0, y: 0 }, upp = 0.03;
+window.bg3dStage = (on) => { window.__stage = on; portraits.forEach((m) => window.gsap ? window.gsap.to(m.userData.u.uOp, { value: on ? 1 : 0.22, duration: 1 }) : (m.userData.u.uOp.value = on ? 1 : 0.22)); };
+function playPortraits() {
+  const G = window.gsap; if (!G) { portraits[0].visible = true; portraits[0].userData.u.uP.value = 1; return; }
+  const tl = G.timeline({ repeat: -1, delay: 1.2 });
+  portraits.forEach((m) => {
+    const u = m.userData.u;
+    tl.set(m, { visible: true })
+      .fromTo(u.uP, { value: 0 }, { value: 1, duration: 3.2, ease: "power2.inOut" })
+      .fromTo(m.rotation, { y: -0.6, x: 0.15 }, { y: 0, x: 0, duration: 3.2, ease: "expo.out" }, "<")
+      .fromTo(m.position, { z: PZ - 8 }, { z: PZ, duration: 3.2, ease: "expo.out" }, "<")
+      .to(m.rotation, { y: 0.12, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: 1 })
+      .to(u.uP, { value: 0, duration: 2.4, ease: "power2.in" })
+      .to(m.rotation, { y: 0.6, x: -0.1, duration: 2.4, ease: "power2.in" }, "<")
+      .to(m.position, { z: PZ + 3, duration: 2.4, ease: "power2.in" }, "<")
+      .set(m, { visible: false });
+  });
+}
+playPortraits();
 
 /* ---------- إضاءة ---------- */
 scene.add(new THREE.AmbientLight(0xffffff, 0.55));
@@ -124,11 +175,17 @@ function fit() {
   bg.scale.set(vw * 1.3, vh * 1.3, 1); // أكبر من الشاشة عشان الكاميرا تتحرك بدون ما تبين الحواف
   const pa = (vw * 1.3) / (vh * 1.3);
   uni.uAspect.value.set(pa > texAspect ? 1 : pa / texAspect, pa > texAspect ? texAspect / pa : 1); // cover
+  // مقاس ومكان الصور
+  const pd = cam.position.z - PZ, ph = 2 * Math.tan((cam.fov * Math.PI) / 360) * pd, pw = ph * cam.aspect;
+  const H = Math.min(ph * 0.6, (pw * 0.92) / 0.75);
+  upp = ph / innerHeight;
+  pSize = { w: H * 0.75, h: H, x: 0, y: ph * 0.5 - (66 + innerHeight * 0.36) * upp }; // وسط منطقة المسرح أعلى الصفحة
+  portraits.forEach((m) => { m.scale.set(pSize.w, pSize.h, pSize.w); m.position.x = pSize.x; m.position.y = pSize.y; });
 }
 addEventListener("resize", fit); fit();
 
 /* ---------- تفاعل: ماوس + ميلان الجوال + سكرول ---------- */
-let mx = 0, my = 0, tx = 0, ty = 0, sc = 0, ts = 0;
+let mx = 0, my = 0, tx = 0, ty = 0, sc = 0, ts = 0, ps = 0;
 addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 addEventListener("deviceorientation", (e) => { if (e.gamma == null) return; mx = Math.max(-1, Math.min(1, e.gamma / 30)); my = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); }, { passive: true });
 addEventListener("scroll", () => { sc = scrollY; }, { passive: true });
@@ -141,13 +198,14 @@ function loop() {
   requestAnimationFrame(loop);
   if (document.hidden) return;
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05; ts += (sc - ts) * 0.08;
+  tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05; ts += (sc - ts) * 0.08; ps += (sc - ps) * 0.25;
   const s = ts / Math.max(1, document.body.scrollHeight - innerHeight);
   cam.position.x = tx * 2.2 + Math.sin(t * 0.12) * 0.8;
-  cam.position.y = -ty * 1.6 + Math.cos(t * 0.1) * 0.5 - s * 4;
-  cam.lookAt(0, -s * 4, DEPTH * 0.3);
+  cam.position.y = -ty * 1.2 + Math.cos(t * 0.1) * 0.4 - s * 2;
+  cam.lookAt(0, -s * 2, DEPTH * 0.3);
   cam.rotation.z += Math.sin(t * 0.07) * 0.015;
   uni.uT.value = t; uni.uMouse.value.set(tx, -ty);
+  portraits.forEach((m) => { m.userData.u.uT.value = t; m.position.y = pSize.y + Math.sin(t * 0.6) * 0.2 + (window.__stage === false ? 0 : ps * upp * 0.85); });
   bg.rotation.y = tx * 0.05; bg.rotation.x = ty * 0.04;
   pulse *= 0.94;
   objs.forEach((o, i) => { const u = o.userData;
@@ -162,5 +220,5 @@ function loop() {
 if (RM) R.render(scene, cam); else loop();
 
 // لون الضباب مع الثيم
-new MutationObserver(() => { const light = document.documentElement.dataset.theme === "light"; scene.fog.color.set(light ? 0xf3e8ff : 0x1d0b45); uni.uDim.value = light ? 0.0 : (uni.uTex.value && uni.uTex.value.isCanvasTexture ? 0 : 0.35); })
+new MutationObserver(() => { const light = document.documentElement.dataset.theme === "light"; scene.fog.color.set(light ? 0xf3e8ff : 0x1d0b45); portraits.forEach((m) => (m.userData.u.uLight.value = light ? 1 : 0)); })
   .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

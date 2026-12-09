@@ -80,7 +80,7 @@
 
   /* ---------- انتقال بين الشاشات ---------- */
   const V = $("#view");
-  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; toTop(); if (G) G.fromTo(V, { rotateX: 14, z: -260, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 20%" }, { rotateX: 0, z: 0, opacity: 1, duration: .9, ease: "expo.out", clearProps: "transform,opacity" }); };
+  const screen = (html) => { if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill()); V.innerHTML = html; toTop(); if (window.bg3dStage) bg3dStage(false); else window.__stage = false; if (G) G.fromTo(V, { rotateX: 14, z: -260, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 20%" }, { rotateX: 0, z: 0, opacity: 1, duration: .9, ease: "expo.out", clearProps: "transform,opacity" }); };
 
   /* ---------- الثيم ---------- */
   $("#themeBtn").onclick = () => { const h = document.documentElement, n = h.dataset.theme === "light" ? "dark" : "light";
@@ -109,7 +109,7 @@
     stop();
     const all = D.qs, done = doneOf(all), ok = all.filter((q) => S.ans[q.id] === 1).length, acc = done ? Math.round(ok / done * 100) : 0, mistN = Object.keys(S.mist).length;
     const prog = Math.round(done / all.length * 100);
-    screen(`<section class="hero glass">
+    screen(`<div class="stage"><span class="hint">⌄</span></div><section class="hero glass">
         <div class="ht"><div class="hi">${greet()}</div>
           <h1><span class="w">أهلًا</span> <span class="w">يا</span> <span class="w gt">محمد</span> <span class="w">📐</span></h1>
           <p>جاوب، والحل بيطلع بعد <b>${WAIT}</b> ثانية — فكّر على الورقة أول ✍️</p>
@@ -156,7 +156,7 @@
       G.to(".act .ic", { y: -6, rotateY: 25, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: .3, delay: 2 });
       $$(".unit").forEach((el) => G.from(el, { y: 90, z: -220, rotateX: -55, opacity: 0, transformPerspective: 1000, transformOrigin: "50% 0%", duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
     }
-    countUp(V); drawRings(V, .5); tilt(V);
+    countUp(V); drawRings(V, .5); tilt(V); if (window.bg3dStage) bg3dStage(true); else window.__stage = true;
     $("#exam").onclick = setup;
     $("#rnd").onclick = () => run(shuffle(D.qs).slice(0, 10), "⚡ أسئلة سريعة", true);
     $("#mist").onclick = () => { const qs = D.qs.filter((q) => S.mist[q.id]); if (!qs.length) return toast("👏 ما عندك أخطاء"); run(shuffle(qs), "🔥 أسئلتي الغلط", true); };
@@ -212,14 +212,14 @@
       if (G) G.timeline({ defaults: { ease: "expo.out" } })
         .from("#qc", { x: -120 * dir, z: -300, opacity: 0, rotateY: 75 * dir, transformPerspective: 1200, duration: 1 })
         .from(".qt", { y: 16, opacity: 0, duration: .5 }, "-=.45")
-        .from(".opt", { rotateX: -100, opacity: 0, transformOrigin: "50% 0%", stagger: .08, duration: .8, ease: "back.out(1.5)" }, "-=.5")
+        .from(".opt", { rotateX: -90, opacity: 0, transformPerspective: 800, transformOrigin: "50% 0%", stagger: .08, duration: .7, ease: "power3.out", clearProps: "transform,opacity" }, "-=.5")
         .from("#tm, .nav", { y: 16, opacity: 0, stagger: .08, duration: .5 }, "-=.3")
         .from(".seg i.cur", { scaleX: 0, duration: .6, ease: "power3.out" }, 0);
       $("#bk").onclick = () => { if (confirm("بدك تطلع؟")) home(); };
       $("#pv").onclick = () => { i--; dir = -1; draw(); };
       $("#nx").onclick = () => { if (i < list.length - 1) { i++; dir = 1; draw(); } else finish(); };
       $$(".opt").forEach((b) => b.onclick = () => { if (s.shown) return; s.pick = +b.dataset.o; $$(".opt").forEach((x) => x.classList.toggle("pick", +x.dataset.o === s.pick));
-        if (G) G.fromTo(b, { scale: .96 }, { scale: 1, duration: .5, ease: "elastic.out(1.2,.4)" }); if (left() <= 0) reveal(true); });
+        if (G) G.fromTo(b, { scale: .96 }, { scale: 1, duration: .5, ease: "elastic.out(1.2,.4)", clearProps: "transform" }); if (left() <= 0) reveal(true); });
       if (s.pick !== null) $$(".opt").forEach((x) => x.classList.toggle("pick", +x.dataset.o === s.pick));
       const left = () => Math.max(0, WAIT - Math.floor((Date.now() - s.t0) / 1000));
       const reveal = (fresh) => {
